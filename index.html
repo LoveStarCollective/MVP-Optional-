@@ -7,7 +7,7 @@
 <title>Optional</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dangrek&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="app.css?v=20261126i">
+<link rel="stylesheet" href="app.css?v=20261202a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#E8D2BC">
@@ -305,7 +305,7 @@
       <p class="lockmsg" id="lock-msg" role="alert"></p>
       <button type="button" class="pbtn hidebtn" id="lock-unlock">Unlock</button>
       <button type="button" class="pbtn ghost" id="lock-bio" hidden>Use Face ID or fingerprint</button>
-      <button type="button" class="linkbtn" id="lock-forgot">Forgot your PIN?</button>
+      <button type="button" class="linkbtn forgotlink" id="lock-forgot">Forgot your PIN?</button>
     </section>
     <div class="sheet-wrap lockcardwrap"><div class="sheet lockcard">
       <section id="lock-setup" hidden>
@@ -330,7 +330,7 @@
   </div>
     <div class="topbar">
       <span class="navpair"><button type="button" class="iconbtn menubtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg></button></span>
-      <h1 class="title" id="dash-title"><span class="nick-name">You</span> &amp; <span class="who">Bestie</span></h1>
+      <h1 class="title" id="dash-title"><span class="nick-name">You</span><span class="with-bestie"> &amp; <span class="who">Bestie</span></span></h1>
       <button type="button" class="avatarbtn small" id="dash-me" aria-label="Change my picture"><span class="av-slot"></span></button>
     </div>
 
@@ -476,6 +476,103 @@
       <p>SAMHSA&rsquo;s National Helpline is free, confidential and open 24/7. They can point you to treatment, support groups and community services near you.</p>
       <div class="btnrow"><a class="pbtn helpbtn" href="tel:18006624357">Call 1-800-662-4357</a><a class="pbtn ghost helpbtn" href="https://findtreatment.gov" target="_blank" rel="noopener">FindTreatment.gov</a></div>
     </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen inapp setpage" id="settings" aria-labelledby="settings-title" hidden>
+    <div class="topbar">
+      <span class="navpair"><button type="button" class="iconbtn menubtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg></button></span>
+      <h1 class="title" id="settings-title">Settings</h1>
+      <span class="spacer"></span>
+    </div>
+    <div class="setwrap"><div class="setpaper">
+
+      <section class="setsec" data-sec="bestie">
+        <h2 class="sethead"><button type="button" class="foldbtn" aria-expanded="false" aria-controls="sb-bestie"><span class="who">Bestie</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div class="setbody" id="sb-bestie" hidden>
+          <div class="whorow">
+            <span class="whopic fr-slot"></span>
+            <span class="whotxt"><span class="whoname who">Bestie</span><span class="whosub" id="st-friend-kind">Zen elephant</span></span>
+            <button type="button" class="linkbtn" id="st-friend-change" aria-haspopup="dialog">Change</button>
+          </div>
+          <label class="switchrow" for="st-bestie"><span><span class="who">Bestie</span> is on</span><input type="checkbox" role="switch" id="st-bestie" checked></label>
+          <p class="hint" id="st-bestie-offnote" hidden>Your Journal, Cue Alarm and Pulse still work without <span class="who">Bestie</span>.</p>
+          <label class="switchrow" for="st-seecue" id="st-row-seecue"><span>Let <span class="who">Bestie</span> see my Cue Alarm</span><input type="checkbox" role="switch" id="st-seecue" checked></label>
+          <p class="hint">So <span class="who">Bestie</span> can notice patterns with you.</p>
+          <label class="switchrow" for="st-seejournal" id="st-row-seejournal"><span>Let <span class="who">Bestie</span> see my Journal</span><input type="checkbox" role="switch" id="st-seejournal"></label>
+          <p class="hint">Your Journal stays just for you unless you turn this on.</p>
+        </div>
+      </section>
+
+      <section class="setsec" data-sec="pages">
+        <h2 class="sethead"><button type="button" class="foldbtn" aria-expanded="false" aria-controls="sb-pages"><span>Pages</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div class="setbody" id="sb-pages" hidden>
+          <div class="pagerow" data-page="world"><label class="switchrow" for="st-world"><span>Out in the World</span><input type="checkbox" role="switch" id="st-world" checked data-page="world" data-name="Out in the World"></label><div class="offrow" hidden><span class="offname">Out in the World <span class="offtag">Off</span></span><button type="button" class="pbtn ghost addback" data-page="world" data-name="Out in the World" aria-haspopup="dialog">Reinstall</button></div></div>
+          <div class="pagerow" data-page="realtalk"><label class="switchrow" for="st-realtalk"><span>Real Talk</span><input type="checkbox" role="switch" id="st-realtalk" checked data-page="realtalk" data-name="Real Talk"></label><div class="offrow" hidden><span class="offname">Real Talk <span class="offtag">Off</span></span><button type="button" class="pbtn ghost addback" data-page="realtalk" data-name="Real Talk" aria-haspopup="dialog">Reinstall</button></div></div>
+          <p class="alwaysnote">Mind Body Connect, Good to Know, your Journal, Cue Alarm and Help if Needed always stay.</p>
+        </div>
+      </section>
+
+      <section class="setsec" data-sec="hidden">
+        <h2 class="sethead"><button type="button" class="foldbtn" aria-expanded="false" aria-controls="sb-hidden"><span>Hidden items</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div class="setbody" id="sb-hidden" hidden>
+          <p class="hint">Anything you hid with the eyelids. Tap Bring back to put it back.</p>
+          <div id="st-hidgroups"></div>
+          <p class="hidempty" id="st-hidempty" hidden>Nothing hidden right now.</p>
+          <button type="button" class="linkbtn showall" id="st-hidall">Bring everything back</button>
+        </div>
+      </section>
+
+      <section class="setsec" data-sec="pulse">
+        <h2 class="sethead"><button type="button" class="foldbtn" aria-expanded="false" aria-controls="sb-pulse"><span>Pulse</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div class="setbody" id="sb-pulse" hidden>
+          <label class="switchrow" for="st-pulsetap"><span>Open Pulse with a single tap</span><input type="checkbox" role="switch" id="st-pulsetap"></label>
+          <p class="hint" id="st-pulsetap-note">Right now you hold the heartbeat for a few seconds to open it.</p>
+        </div>
+      </section>
+
+      <section class="setsec" data-sec="lock">
+        <h2 class="sethead"><button type="button" class="foldbtn" aria-expanded="false" aria-controls="sb-lock"><span>Lock</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div class="setbody" id="sb-lock" hidden>
+          <p class="hint">For your <span class="nick-name">You</span><span class="with-bestie"> &amp; <span class="who">Bestie</span></span> page.</p>
+          <p class="hint" id="st-nopin" hidden>You&rsquo;ll pick a PIN the first time you open that page.</p>
+          <button type="button" class="pbtn ghost" id="st-pin-change" aria-haspopup="dialog">Change PIN</button>
+          <label class="switchrow" for="st-bio" id="st-bio-row"><span>Use Face ID or fingerprint</span><input type="checkbox" role="switch" id="st-bio"></label>
+          <p class="hint" id="st-bio-note" hidden>This phone doesn&rsquo;t offer Face ID or fingerprint for Optional.</p>
+          <fieldset class="lockafter">
+            <legend class="flabel2">Lock again</legend>
+            <p class="hint">How long your page stays unlocked after you step away.</p>
+            <label class="radiorow"><input type="radio" name="st-lockafter" value="1"> After 1 minute</label>
+            <label class="radiorow"><input type="radio" name="st-lockafter" value="10"> After 10 minutes</label>
+            <label class="radiorow"><input type="radio" name="st-lockafter" value="30"> After 30 minutes</label>
+            <label class="radiorow"><input type="radio" name="st-lockafter" value="closed" checked> Only when the app is closed</label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="setsec" data-sec="journal">
+        <h2 class="sethead"><button type="button" class="foldbtn" aria-expanded="false" aria-controls="sb-journal"><span>Your Journal</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div class="setbody" id="sb-journal" hidden>
+          <p class="hint">Save a copy of all your entries to your phone. Once it&rsquo;s saved, it isn&rsquo;t locked anymore, so keep it somewhere safe.</p>
+          <button type="button" class="pbtn hidebtn" id="st-journal-dl">Download my Journal</button>
+        </div>
+      </section>
+
+      <section class="setsec" data-sec="account">
+        <h2 class="sethead"><button type="button" class="foldbtn" aria-expanded="false" aria-controls="sb-account"><span>Account</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div class="setbody" id="sb-account" hidden>
+          <div class="whorow">
+            <span class="whopic" id="st-me-pic"></span>
+            <span class="whotxt"><span class="whoname nick-name">You</span><span class="whosub">What the app calls you</span></span>
+            <button type="button" class="linkbtn" id="st-me-change" aria-haspopup="dialog">Change</button>
+          </div>
+          <button type="button" class="pbtn ghost" id="st-pw-change" aria-haspopup="dialog">Change password</button>
+          <button type="button" class="pbtn ghost" id="st-logout">Log out</button>
+          <button type="button" class="pbtn ghost redword" id="st-delete" aria-haspopup="dialog">Delete account</button>
+        </div>
+      </section>
+
+    </div></div>
   </section>
 
   <!-- LOG IN -->
@@ -814,6 +911,96 @@
   </div></div>
 </div>
 <div class="hidetoast" id="hide-toast" role="status" aria-live="polite" hidden><span id="hide-msg"></span><button type="button" id="hide-undo">Undo</button></div>
+<!-- Settings pop-ups (torn paper, same as the hide pop-up) -->
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-off" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-off-title" aria-describedby="st-off-sub">
+    <h2 id="st-off-title" tabindex="-1"></h2>
+    <p class="hidesub" id="st-off-sub"></p>
+    <button type="button" class="pbtn hidebtn" id="st-off-yes">Turn off</button>
+    <button type="button" class="pbtn ghost" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-friend" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-friend-title">
+    <h2 id="st-friend-title" tabindex="-1">Your Friend</h2>
+    <div class="field"><label class="flabel" for="st-friend-name">Name</label><input type="text" id="st-friend-name" maxlength="20"></div>
+    <p class="flabel stgridlabel" id="st-friend-grid-label">Spirit animal</p>
+    <div class="avgrid stgrid" id="st-friend-grid" role="group" aria-labelledby="st-friend-grid-label"></div>
+    <p class="pickname" id="st-friend-pickname" aria-live="polite"></p>
+    <p class="lockmsg" id="st-friend-msg" role="alert"></p>
+    <button type="button" class="pbtn hidebtn" id="st-friend-save">Save</button>
+    <button type="button" class="pbtn ghost" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-me" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-me-title">
+    <h2 id="st-me-title" tabindex="-1">You</h2>
+    <div class="field"><label class="flabel" for="st-me-name">Name or nickname</label><input type="text" id="st-me-name" maxlength="20"></div>
+    <p class="flabel stgridlabel" id="st-me-grid-label">Picture</p>
+    <div class="avgrid stgrid" id="st-me-grid" role="group" aria-labelledby="st-me-grid-label"></div>
+    <p class="lockmsg" id="st-me-msg" role="alert"></p>
+    <button type="button" class="pbtn hidebtn" id="st-me-save">Save</button>
+    <button type="button" class="pbtn ghost" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-pin" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-pin-title">
+    <h2 id="st-pin-title" tabindex="-1">Change your PIN</h2>
+    <p class="hidesub" id="st-pin-forgotnote" hidden>No problem. Type your account password, then pick a new PIN.</p>
+    <div class="pinfield" id="st-pin-oldwrap"><label class="flabel2" for="st-pin-old">Current PIN</label>
+    <input type="password" id="st-pin-old" class="pinbox" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+    <div class="field" id="st-pin-pwwrap" hidden><label class="flabel" for="st-pin-pw">Your password</label><input type="password" id="st-pin-pw" autocomplete="current-password"></div>
+    <button type="button" class="linkbtn pwswap forgotlink" id="st-pin-swap">Forgot your PIN? Use your password</button>
+    <label class="flabel2" for="st-pin-new">New PIN (4 to 6 numbers)</label>
+    <input type="password" id="st-pin-new" class="pinbox" inputmode="numeric" autocomplete="new-password" maxlength="6">
+    <label class="flabel2" for="st-pin-new2">Type it again</label>
+    <input type="password" id="st-pin-new2" class="pinbox" inputmode="numeric" autocomplete="new-password" maxlength="6">
+    <p class="lockmsg" id="st-pin-msg" role="alert"></p>
+    <button type="button" class="pbtn hidebtn" id="st-pin-save">Save PIN</button>
+    <button type="button" class="pbtn ghost" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-pw" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-pw-title">
+    <h2 id="st-pw-title" tabindex="-1">Change your password</h2>
+    <div class="field" id="st-pw-oldwrap"><label class="flabel" for="st-pw-old">Current password</label><input type="password" id="st-pw-old" autocomplete="current-password"></div>
+    <div class="field" id="st-pw-keywrap" hidden><label class="flabel" for="st-pw-key">Recovery key</label><input type="text" id="st-pw-key" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <button type="button" class="linkbtn pwswap forgotlink" id="st-pw-swap">Forgot it? Use your recovery key</button>
+    <div class="field"><label class="flabel" for="st-pw-new">New password</label><input type="password" id="st-pw-new" autocomplete="new-password"></div>
+    <p class="hint">At least 10 characters. Stringing a few words together works great.</p>
+    <div class="field"><label class="flabel" for="st-pw-new2">Type it again</label><input type="password" id="st-pw-new2" autocomplete="new-password"></div>
+    <p class="lockmsg" id="st-pw-msg" role="alert"></p>
+    <button type="button" class="pbtn hidebtn" id="st-pw-save">Save password</button>
+    <button type="button" class="pbtn ghost" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-out" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-out-title">
+    <h2 id="st-out-title" tabindex="-1">Log out?</h2>
+    <button type="button" class="pbtn hidebtn" id="st-out-yes">Log out</button>
+    <button type="button" class="pbtn ghost" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-del" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-del-title" aria-describedby="st-del-sub">
+    <h2 id="st-del-title" class="redhead" tabindex="-1">Delete your account?</h2>
+    <p class="hidesub" id="st-del-sub">This erases everything for good: your Journal, Cue Alarm check-ins, <span class="who">Bestie</span> chats and settings. It can&rsquo;t be undone. If you want to keep your Journal, download it first.</p>
+    <div class="field"><label class="flabel" for="st-del-pw">Type your password to confirm</label><input type="password" id="st-del-pw" autocomplete="current-password"></div>
+    <p class="lockmsg" id="st-del-msg" role="alert"></p>
+    <button type="button" class="pbtn hidebtn redpatch" id="st-del-yes">Delete my account</button>
+    <button type="button" class="pbtn ghost" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="sheet-scrim confirm-scrim st-scrim" id="st-add" hidden>
+  <div class="sheet-wrap"><div class="sheet hidepanel" role="dialog" aria-modal="true" aria-labelledby="st-add-title" aria-describedby="st-add-sub">
+    <h2 id="st-add-title" tabindex="-1"></h2>
+    <p class="hidesub" id="st-add-sub">It takes a moment to install. Then it&rsquo;ll show up again on the Options page and in the menu.</p>
+    <div class="addprog" id="st-add-prog" hidden><p class="addlabel" id="st-add-label" role="status"></p><div class="addbar"><span id="st-add-fill"></span></div></div>
+    <button type="button" class="pbtn hidebtn" id="st-add-yes">Reinstall</button>
+    <button type="button" class="pbtn ghost" id="st-add-no" data-close>Cancel</button>
+  </div></div>
+</div>
+<div class="hidetoast" id="st-toast" role="status" aria-live="polite" hidden><span id="st-toast-msg"></span><button type="button" id="st-toast-undo">Undo</button></div>
 <div class="scrim" id="menu-scrim" hidden></div>
 <nav class="drawer menudrawer" id="menu" aria-label="Menu" hidden>
   <div class="head">
@@ -824,12 +1011,12 @@
   </div>
   <ul class="menulist">
     <li><button type="button" data-goto="options">The Options Menu</button></li>
-    <li><button type="button" data-goto="dash"><span><span class="nick-name">You</span> &amp; <span class="who">Bestie</span></span></button></li>
+    <li><button type="button" data-goto="dash"><span><span class="nick-name">You</span><span class="with-bestie"> &amp; <span class="who">Bestie</span></span></span></button></li>
     <li class="hasmore" data-key="world"><button type="button" data-world>Out in the World</button><button type="button" class="morebtn" data-hide="world" data-name="Out in the World" aria-label="Hide Out in the World"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5c2.4 3.2 5.4 4.8 9 4.8s6.6-1.6 9-4.8"/><path d="M5.6 13.4l-1.6 2.2"/><path d="M9.6 15l-.6 2.7"/><path d="M14.4 15l.6 2.7"/><path d="M18.4 13.4l1.6 2.2"/></svg></button></li>
     <li><button type="button" data-mind>Mind Body Connect</button></li>
     <li class="hasmore" data-key="realtalk"><button type="button" class="soon-btn">Real Talk <span class="soon soonin">soon</span></button><button type="button" class="morebtn" data-hide="realtalk" data-name="Real Talk" aria-label="Hide Real Talk"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5c2.4 3.2 5.4 4.8 9 4.8s6.6-1.6 9-4.8"/><path d="M5.6 13.4l-1.6 2.2"/><path d="M9.6 15l-.6 2.7"/><path d="M14.4 15l.6 2.7"/><path d="M18.4 13.4l1.6 2.2"/></svg></button></li>
     <li><button type="button" data-know>Good to Know</button></li>
-    <li><button type="button" class="soon-btn">Settings</button></li>
+    <li><button type="button" data-goto="settings">Settings</button></li>
     <li><button type="button" class="do-logout">Log out</button></li>
   </ul>
   <p class="menunote" id="menu-note" role="status"></p>
@@ -912,16 +1099,17 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="quotes.js?v=20261122o"></script>
-<script src="avatars.js?v=20261122o"></script>
-<script src="friends.js?v=20261122o"></script>
-<script src="account.js?v=20261126i"></script>
-<script src="inapp.js?v=20261126i"></script>
-<script src="app.js?v=20261126i"></script>
-<script src="dash.js?v=20261122o"></script>
+<script src="quotes.js?v=20261202a"></script>
+<script src="avatars.js?v=20261202a"></script>
+<script src="friends.js?v=20261202a"></script>
+<script src="account.js?v=20261202a"></script>
+<script src="inapp.js?v=20261202a"></script>
+<script src="app.js?v=20261202a"></script>
+<script src="dash.js?v=20261202a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="world.js?v=20261126i"></script>
-<script src="mind.js?v=20261122o"></script>
-<script src="know.js?v=20261126i"></script>
+<script src="world.js?v=20261202a"></script>
+<script src="mind.js?v=20261202a"></script>
+<script src="know.js?v=20261202a"></script>
+<script src="settings.js?v=20261202a"></script>
 </body>
 </html>

@@ -365,7 +365,12 @@
     loadPlaces();
   }
   var started = false;
-  window.OptionalWorld = { show:function(){
+  window.OptionalWorld = {
+    // For Settings > Hidden items
+    hiddenItems: function(){ return hidden.map(function(k){ return { key: k, label: typeLabel(k) }; }); },
+    unhide: function(keys){ hidden = hidden.filter(function(k){ return keys.indexOf(k) === -1; }); saveHidden(); if (started){ render(); drawFilters(); } },
+    hideAgain: function(keys){ keys.forEach(function(k){ if (hidden.indexOf(k) === -1) hidden.push(k); }); saveHidden(); if (started){ render(); drawFilters(); } },
+    show:function(){
     if (!started){ started = true; render(); startMap(); }
     else if (map){ setTimeout(function(){ map.invalidateSize(); }, 50); }
   } };

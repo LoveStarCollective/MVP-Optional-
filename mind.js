@@ -466,5 +466,9 @@
   // Preview only: fill an activity with pretend cards so the layout can be judged.
   window.OptionalMindSample = function(key, n){ var a = act(key); var L = [5, 8, 12, 15, 20, 25, 40, 3, 10, 30, 45, 7]; for (var i = 0; i < n; i++) a.videos.push({ id:'sample' + i, title:'Sample video ' + (i + 1), by:'Creator name', mins:L[i % L.length], sample:true }); };
   var started = false;
-  window.OptionalMind = { show:function(){ if (!started){ started = true; drawList(); } } };
+  window.OptionalMind = {
+    hiddenItems: function(){ return hidden.map(function(k){ return { key: k, label: labelFor(k) }; }); },
+    unhide: function(keys){ hidden = hidden.filter(function(k){ return keys.indexOf(k) === -1; }); save(); if (started) drawList(); },
+    hideAgain: function(keys){ keys.forEach(function(k){ if (hidden.indexOf(k) === -1) hidden.push(k); }); save(); if (started) drawList(); },
+    show:function(){ if (!started){ started = true; drawList(); } } };
 })();

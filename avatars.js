@@ -23,6 +23,53 @@
     return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="' + bg + '"/>' + inner + '</svg>';
   }
   window.OPTIONAL_AVATARS = {
+    // Aliens (Dec 2026). "alien" is the default picture: everyone feels a bit alien in some way.
+    'alien': { name: 'Alien', svg: svg('#2C3E4A', '<g fill="#F7F2E9" opacity="0.8"><circle cx="9" cy="12" r="0.9"/><circle cx="55" cy="10" r="1.1"/><circle cx="57" cy="24" r="0.7"/><circle cx="8" cy="28" r="0.7"/></g>' +
+        '<line x1="26" y1="16" x2="22" y2="8" stroke="#4F5C3A" stroke-width="2.2" stroke-linecap="round"/><circle cx="21.5" cy="7.5" r="2.4" fill="#E0A24E"/>' +
+        '<line x1="38" y1="16" x2="42" y2="8" stroke="#4F5C3A" stroke-width="2.2" stroke-linecap="round"/><circle cx="42.5" cy="7.5" r="2.4" fill="#E0A24E"/>' +
+        '<path d="M14 64c0-11 8-17.5 18-17.5S50 53 50 64z" fill="#C9733D"/>' +
+        '<ellipse cx="32" cy="30" rx="15" ry="15.5" fill="#8A9A62"/>' +
+        '<circle cx="32" cy="27" r="7" fill="#FBF6EA"/><circle cx="33" cy="27.5" r="3.6" fill="#34302A"/><circle cx="34.3" cy="26" r="1.2" fill="#fff"/>' +
+        '<path d="M28 37q4 2.8 8 0" fill="none" stroke="#34302A" stroke-width="1.6" stroke-linecap="round"/>') },
+    'alien-friendly': { name: 'Friendly alien', svg: svg('#7FA7C9',
+        '<line x1="25" y1="15" x2="21" y2="7" stroke="#5E6B44" stroke-width="2.2" stroke-linecap="round"/><circle cx="20.5" cy="6.5" r="2.6" fill="#E6CE9C"/>' +
+        '<line x1="39" y1="15" x2="43" y2="7" stroke="#5E6B44" stroke-width="2.2" stroke-linecap="round"/><circle cx="43.5" cy="6.5" r="2.6" fill="#E6CE9C"/>' +
+        '<path d="M14 64c0-11 8-17.5 18-17.5S50 53 50 64z" fill="#8A9A62"/>' +
+        '<ellipse cx="32" cy="29" rx="15" ry="16" fill="#A9BC7A"/>' +
+        '<ellipse cx="26" cy="28" rx="4.2" ry="5.4" fill="#34302A"/><ellipse cx="38" cy="28" rx="4.2" ry="5.4" fill="#34302A"/>' +
+        '<circle cx="27.3" cy="26.2" r="1.4" fill="#fff"/><circle cx="39.3" cy="26.2" r="1.4" fill="#fff"/>' +
+        '<path d="M28.5 36.5q3.5 2.8 7 0" fill="none" stroke="#34302A" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<ellipse cx="21" cy="34" rx="2.2" ry="1.2" fill="#E98A86" opacity="0.55"/><ellipse cx="43" cy="34" rx="2.2" ry="1.2" fill="#E98A86" opacity="0.55"/>') },
+    'alien-chill': { name: 'Chill alien', svg: svg('#C9B48A',
+        '<line x1="32" y1="13" x2="32" y2="6.5" stroke="#5E6B44" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="5.5" r="2.6" fill="#E0A24E"/>' +
+        '<path d="M14 64c0-11 8-17.5 18-17.5S50 53 50 64z" fill="#6E8455"/>' +
+        '<ellipse cx="32" cy="29" rx="16" ry="15.5" fill="#B5C98A"/>' +
+        '<path d="M22.5 28.5q3.5 3 7 0M34.5 28.5q3.5 3 7 0" fill="none" stroke="#34302A" stroke-width="1.9" stroke-linecap="round"/>' +
+        '<path d="M28.5 35.5q3.5 2.4 7 0" fill="none" stroke="#34302A" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<ellipse cx="21" cy="33" rx="2.4" ry="1.3" fill="#E98A86" opacity="0.5"/><ellipse cx="43" cy="33" rx="2.4" ry="1.3" fill="#E98A86" opacity="0.5"/>') },
+    'alien-music': { name: 'Alien with headphones', svg: svg('#A85E67',
+        '<path d="M14 64c0-11 8-17.5 18-17.5S50 53 50 64z" fill="#2C3E4A"/>' +
+        '<ellipse cx="32" cy="30" rx="15" ry="15.5" fill="#A9BC7A"/>' +
+        '<path d="M16.5 30a15.5 15.5 0 0 1 31 0" fill="none" stroke="#34302A" stroke-width="2.6"/>' +
+        '<rect x="12.5" y="26.5" width="6.5" height="10" rx="3" fill="#E0A24E"/><rect x="45" y="26.5" width="6.5" height="10" rx="3" fill="#E0A24E"/>' +
+        '<ellipse cx="26.5" cy="29" rx="3.6" ry="4.6" fill="#34302A"/><ellipse cx="37.5" cy="29" rx="3.6" ry="4.6" fill="#34302A"/>' +
+        '<circle cx="27.6" cy="27.5" r="1.2" fill="#fff"/><circle cx="38.6" cy="27.5" r="1.2" fill="#fff"/>' +
+        '<path d="M28.5 37q3.5 2.6 7 0" fill="none" stroke="#34302A" stroke-width="1.6" stroke-linecap="round"/>') },
+    'alien-hoodie': { name: 'Alien in a hoodie', svg: svg('#7FA7C9',
+        '<path d="M12 64c0-10 5-16 11-19-5-4-7-9-7-15 0-10 7-17 16-17s16 7 16 17c0 6-2 11-7 15 6 3 11 9 11 19z" fill="#E0A24E"/>' +
+        '<ellipse cx="32" cy="31" rx="11.5" ry="12" fill="#A9BC7A"/>' +
+        '<ellipse cx="27.5" cy="30" rx="3.2" ry="4" fill="#34302A"/><ellipse cx="36.5" cy="30" rx="3.2" ry="4" fill="#34302A"/>' +
+        '<circle cx="28.4" cy="28.7" r="1.1" fill="#fff"/><circle cx="37.4" cy="28.7" r="1.1" fill="#fff"/>' +
+        '<path d="M29 37q3 2.2 6 0" fill="none" stroke="#34302A" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M28 50l-1 7M36 50l1 7" stroke="#FBF6EA" stroke-width="1.6" stroke-linecap="round"/>') },
+    'alien-blob': { name: 'Blob alien', svg: svg('#E6CE9C',
+        '<path d="M32 16q1-8 6-9" fill="none" stroke="#4F5C3A" stroke-width="2.2" stroke-linecap="round"/><circle cx="38.8" cy="6.8" r="2.6" fill="#A85E67"/>' +
+        '<ellipse cx="32" cy="57" rx="17" ry="3" fill="#34302A" opacity="0.15"/>' +
+        '<path d="M14 40c0-14 8-24 18-24s18 10 18 24-8 15-18 15-18-1-18-15z" fill="#8A9A62"/>' +
+        '<ellipse cx="26" cy="35" rx="3.6" ry="4.6" fill="#34302A"/><ellipse cx="38" cy="35" rx="3.6" ry="4.6" fill="#34302A"/>' +
+        '<circle cx="27.1" cy="33.5" r="1.2" fill="#fff"/><circle cx="39.1" cy="33.5" r="1.2" fill="#fff"/>' +
+        '<path d="M28.5 43q3.5 2.6 7 0" fill="none" stroke="#34302A" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<ellipse cx="20.5" cy="41" rx="2.2" ry="1.2" fill="#E98A86" opacity="0.6"/><ellipse cx="43.5" cy="41" rx="2.2" ry="1.2" fill="#E98A86" opacity="0.6"/>') },
     spiky: { name: 'Spiky hair', svg: svg('#7FA7C9',
       body('#F2C9A0', '#A4532A') +
       face('#F2C9A0', 'round', 'smile') +

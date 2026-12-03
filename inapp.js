@@ -23,11 +23,11 @@
   // ---------- your picture in every .av-slot (the picker lives in dash.js) ----------
   var A = window.OPTIONAL_AVATARS || {};
   function setAvatar(k){
-    if (!A[k]) k = 'curly';
+    if (!A[k]) k = 'alien';
     var slots = document.querySelectorAll('.av-slot');
     for (var i = 0; i < slots.length; i++) slots[i].innerHTML = A[k].svg;
   }
-  setAvatar('curly');
+  setAvatar('alien');
 
   // ---------- "coming soon" for pages that aren't built yet ----------
   function soonNote(button){
@@ -226,7 +226,9 @@
     var d = scrim.querySelectorAll('.gdots .gdot');
     for (var i = 0; i < d.length; i++){ d[i].classList.remove('popped', 'press'); d[i].setAttribute('aria-pressed', 'false'); if (!d[i].querySelector('svg')) d[i].innerHTML = CREASE; }
   }
+  var pulseOpenedAt = 0;
   function openPulse(withPulse){
+    pulseOpenedAt = Date.now();
     // A hold already pulsed. Opening straight away (keyboard, screen reader) pulses here instead.
     if (withPulse){ if (!canVibrate) iosTick(); else startHeartbeat(); }
     openBtn.classList.remove('beat'); void openBtn.offsetWidth; openBtn.classList.add('beat');
@@ -264,6 +266,8 @@
       if (e.button && e.button !== 0) return;
       e.preventDefault();
       lastPointer = Date.now();
+      // Settings: "Open Pulse with a single tap"
+      if (window.OptionalSettings && OptionalSettings.prefs && OptionalSettings.prefs().pulseTap){ openPulse(true); return; }
       try { btn.setPointerCapture(e.pointerId); } catch (err){}
       startHeartbeat(); if (!canVibrate) iosTick();
       btn.classList.remove('holding'); void btn.offsetWidth; btn.classList.add('holding');
@@ -288,7 +292,7 @@
   $('close-pulse').addEventListener('click', function(){ closePulse(true); });
   $('pulse-done').addEventListener('click', function(){ closePulse(true); });
   $('pulse-talk').addEventListener('click', function(){ closePulse(false); goTo('dash'); });
-  scrim.addEventListener('click', function(e){ if (e.target === scrim) closePulse(true); });
+  scrim.addEventListener('click', function(e){ if (e.target === scrim && Date.now() - pulseOpenedAt > 600) closePulse(true); });
   var nexts = scrim.querySelectorAll('[data-next]');
   for (var x = 0; x < nexts.length; x++){
     nexts[x].addEventListener('click', function(){ var n = this.getAttribute('data-next'); if (n === 'end') groundedEnding(); else showStep(n); });
@@ -318,6 +322,6 @@
       var notes = document.querySelectorAll('.hubnote');
       for (var i = 0; i < notes.length; i++) notes[i].textContent = '';
     },
-    closeAll: function(){ closeMenu(false); closePulse(false); talk.value = ''; setAvatar('curly'); }
+    closeAll: function(){ closeMenu(false); closePulse(false); talk.value = ''; setAvatar('alien'); }
   };
 })();

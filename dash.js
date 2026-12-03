@@ -10,7 +10,7 @@
 
   /* ---------- pictures: yours (avatars.js) and your Friend's (friends.js) ---------- */
   var SETS = { me: window.OPTIONAL_AVATARS || {}, friend: window.OPTIONAL_FRIENDS || {} };
-  var chosen = { me: 'curly', friend: 'elephant' };
+  var chosen = { me: 'alien', friend: 'elephant' };
   function paint(){
     if (window.OptionalInApp) OptionalInApp.setAvatar(chosen.me);
     var f = document.querySelectorAll('.fr-slot'); for (var j = 0; j < f.length; j++) f[j].innerHTML = (SETS.friend[chosen.friend] || SETS.friend.elephant).svg;
@@ -74,6 +74,8 @@
       if (on && focus) tb.focus();
     });
     if (name === 'talk') setTimeout(maybeNote, 30);
+    // On the Journal and Cue Alarm tabs, Pulse shows as the round corner button (the chat's own Pulse is on the Bestie tab).
+    document.body.classList.toggle('dash-notalk', name !== 'talk');
   }
   tabs.forEach(function(n, i){
     var tb = document.getElementById('tab-' + n);
@@ -261,6 +263,7 @@
       li.appendChild(txt); li.appendChild(er); list.appendChild(li);
     });
     $('remind-empty').hidden = reminders.times.length > 0;
+    tellSettings();
     var u = usualTimes(), sug = $('remind-suggest');
     var fresh = u.filter(function(x){ return reminders.times.indexOf(x.nudge) < 0; })[0];
     if (fresh && !reminders.auto) {
@@ -273,6 +276,7 @@
       : 'Off. Turn it on and reminders follow your patterns.';
   }
   function showReminderSettings(){ $('remind-set').hidden = false; $('cue-remind').hidden = true; drawReminders(); }
+  function tellSettings(){ if (window.OptionalSettings && OptionalSettings.refreshReminders) OptionalSettings.refreshReminders(); }
   $('remind-add').addEventListener('click', function(){
     var tm = $('remind-time').value;
     if (!tm) { $('remind-time').focus(); return; }
@@ -285,28 +289,29 @@
     drawReminders(); saveReminders(); $('cue-remind-msg').textContent = 'Reminder set for ' + fmt12(tm) + '.'; $('remind-time').focus();
   });
   $('remind-auto').addEventListener('change', function(){ reminders.auto = this.checked; drawReminders(); saveReminders(); });
-  $('cue-remind').addEventListener('click', function(){
-    var out = $('cue-remind-msg');
+  // Asking for permission works the same from the Cue Alarm and from Settings. say() shows the message where they tapped.
+  function allowReminders(say){
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), installed = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
     if (window.__previewReminders) { showReminderSettings(); return; }
-    if (ios && !installed) { out.textContent = 'On iPhone, reminders work once Optional is on your home screen. In Safari, tap Share, then Add to Home Screen, then open Optional from there.'; return; }
-    if (!('Notification' in window)) { out.textContent = 'This browser can\u2019t show reminders.'; return; }
+    if (ios && !installed) { say('On iPhone, reminders work once Optional is on your home screen. In Safari, tap Share, then Add to Home Screen, then open Optional from there.'); return; }
+    if (!('Notification' in window)) { say('This browser can\u2019t show reminders.'); return; }
     try {
       Notification.requestPermission().then(function(p){
         if (p === 'granted') {
           var setup = (window.OptionalAccount && OptionalAccount.enablePush) ? OptionalAccount.enablePush() : Promise.resolve();
-          setup.then(function(){ out.textContent = 'Reminders are on.'; showReminderSettings(); saveReminders(); },
-                     function(){ out.textContent = 'Reminders couldn\u2019t be turned on. Try again in a moment.'; });
-        } else out.textContent = 'Notifications are blocked for Optional on this phone. Turn them on in your browser\u2019s site settings (tap the icon next to the web address), then tap Allow reminders again.';
+          setup.then(function(){ say('Reminders are on.'); showReminderSettings(); saveReminders(); },
+                     function(){ say('Reminders couldn\u2019t be turned on. Try again in a moment.'); });
+        } else say('Notifications are blocked for Optional on this phone. Turn them on in your browser\u2019s site settings (tap the icon next to the web address), then tap Allow reminders again.');
       });
-    } catch (e){ out.textContent = 'This browser can\u2019t show reminders.'; }
-  });
+    } catch (e){ say('This browser can\u2019t show reminders.'); }
+  }
+  $('cue-remind').addEventListener('click', function(){ allowReminders(function(t){ $('cue-remind-msg').textContent = t; }); });
   function startReminders(settings){
     var r = (settings && settings.reminders) || {};
     reminders = { times: Array.isArray(r.times) ? r.times.slice() : [], auto: !!r.auto };
     var granted = ('Notification' in window) && Notification.permission === 'granted';
     $('remind-set').hidden = !granted && !window.__previewReminders; $('cue-remind').hidden = !$('remind-set').hidden;
-    if (!$('remind-set').hidden) drawReminders();
+    if (!$('remind-set').hidden) drawReminders(); else tellSettings();
     // Already allowed on this phone: quietly make sure it's still set up to receive reminders.
     if (granted && window.OptionalAccount && OptionalAccount.enablePush) OptionalAccount.enablePush().catch(function(){});
   }
@@ -322,15 +327,24 @@
     var p = document.createElement('p'); p.className = 'bubble ' + who; p.textContent = text;
     thread.appendChild(p); thread.scrollTop = thread.scrollHeight; return p;
   }
+  // What they chose to share with Bestie in Settings (Cue Alarm on by default, Journal off by default).
+  function sharedWithBestie(){
+    var pr = (window.OptionalSettings && OptionalSettings.prefs) ? OptionalSettings.prefs() : {};
+    var out = {};
+    if (pr.seeCue !== false) out.cues = cues.slice(0, 30).map(function(c){ return { at: new Date(c.at).toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}), time: c.time ? fmt(c.time) : '', feels: c.feels || [], what: c.what || '' }; });
+    if (pr.seeJournal === true) out.journal = journal.slice(0, 10).map(function(en){ return { at: new Date(en.at).toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}), text: (en.value && en.value.text) || '' }; });
+    return out;
+  }
+  function bestieOn(){ return !document.body.classList.contains('no-bestie'); }
   async function say(text){
-    text = (text || '').trim(); if (!text || busy) return;
+    text = (text || '').trim(); if (!text || busy || !bestieOn()) return;
     selectTab('talk');
     if (!noteOk) { showNote(function(){ say(text); }); return; }
     busy = true; dashSend.disabled = true;
     bubble('me', text); convo.push({ role: 'user', text: text });
     $('clear-talk').hidden = false;
     var wait = bubble('friend', '\u2026'); wait.setAttribute('aria-label', friendNow() + ' is typing');
-    var r = await window.OptionalAccount.askBestie(convo.slice(), friendNow(), nickNow());
+    var r = await window.OptionalAccount.askBestie(convo.slice(), friendNow(), nickNow(), sharedWithBestie());
     var answer;
     if (r && r.text) { answer = r.text; convo.push({ role: 'assistant', text: answer }); }
     else {
@@ -389,11 +403,29 @@
   }
   window.OptionalDash = {
     confirmIt: confirmIt,
+    friendLooks: function(){ return SETS.friend; },
+    myLooks: function(){ return SETS.me; },
+    chosen: function(){ return { me: chosen.me, friend: chosen.friend }; },
+    setLooks: function(me, friend){ if (SETS.me[me]) chosen.me = me; if (SETS.friend[friend]) chosen.friend = friend; paint(); },
+    // Settings: Bestie on or off. Off hides the chat, the feelings row and the talk box; Journal, Cue Alarm and Pulse stay.
+    setBestie: function(on){
+      document.body.classList.toggle('no-bestie', !on);
+      if (!on && $('tab-talk').getAttribute('aria-selected') === 'true') selectTab('journal');
+      if (on && $('tab-talk').getAttribute('aria-selected') !== 'true' && $('panel-journal').hidden && $('panel-cue').hidden) selectTab('talk');
+    },
+    reminders: {
+      get: function(){ return { times: reminders.times.slice(), auto: !!reminders.auto, on: !$('remind-set').hidden, usual: usualTimes() }; },
+      allow: function(say){ allowReminders(say); },
+      add: function(tm){ if (tm && reminders.times.indexOf(tm) < 0){ reminders.times.push(tm); drawReminders(); return saveReminders(); } return Promise.resolve(); },
+      remove: function(tm){ reminders.times = reminders.times.filter(function(t){ return t !== tm; }); drawReminders(); return saveReminders(); },
+      setAuto: function(on){ reminders.auto = !!on; drawReminders(); return saveReminders(); },
+      fmt: fmt
+    },
     reload: function(){ return loadEntries(); },
     unlocked: function(){ setTimeout(maybeNote, 50); },
     start: function(settings){
       settings = settings || {};
-      chosen.me = SETS.me[settings.avatar] ? settings.avatar : 'curly';
+      chosen.me = SETS.me[settings.avatar] ? settings.avatar : 'alien';
       chosen.friend = SETS.friend[settings.friendLook] ? settings.friendLook : 'elephant';
       paint();
       if (window.OptionalHide) OptionalHide.load(settings.hidden);
@@ -417,6 +449,7 @@
       thread.innerHTML = '<p class="outempty">Drop your thoughts, or pick a feeling above.</p>';
       $('clear-talk').hidden = true; leftNote.textContent = ''; drawJournal(); drawCues(); drawPatterns();
       reminders = { times: [], auto: false }; $('remind-set').hidden = true; $('cue-remind').hidden = false;
+      document.body.classList.remove('no-bestie');
       moodRow.classList.remove('picked'); $('mood-change').hidden = true;
       Array.prototype.forEach.call(document.querySelectorAll('#mood-chips .fchip'), function(o){ o.setAttribute('aria-pressed', 'false'); });
       if (window.OptionalHide) OptionalHide.reset();
@@ -439,7 +472,7 @@
   function close(back){ scrim.hidden=true; if(back && opener && document.body.contains(opener) && opener.offsetParent) opener.focus(); }
   document.querySelectorAll('.morebtn').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); open(b); }); });
   cancel.addEventListener('click', function(){ close(true); });
-  document.getElementById('hide-settings').addEventListener('click', function(){ close(false); msg.textContent='Settings is coming soon.'; undo.hidden=true; toast.hidden=false; startTimer(); if(opener && opener.offsetParent) opener.focus(); });
+  document.getElementById('hide-settings').addEventListener('click', function(){ close(false); if (window.OptionalSettings && OptionalSettings.open) OptionalSettings.open('pages'); });
   scrim.addEventListener('click', function(e){ if(e.target===scrim) close(true); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !scrim.hidden){ e.stopPropagation(); close(true); } }, true);
   scrim.addEventListener('keydown', function(e){ if(e.key!=='Tab') return; var f=[yes,document.getElementById('hide-settings'),cancel], i=f.indexOf(document.activeElement);
@@ -455,7 +488,9 @@
     var b=document.querySelector('.stripwrap [data-hide="'+last.key+'"]'); if(b && b.offsetParent) b.focus(); });
   ['mouseenter','focusin'].forEach(function(ev){ toast.addEventListener(ev, function(){ clearTimeout(timer); }); });
   ['mouseleave','focusout'].forEach(function(ev){ toast.addEventListener(ev, function(e){ if(ev==='focusout' && toast.contains(e.relatedTarget)) return; if(!toast.hidden) startTimer(); }); });
-  window.OptionalHide={ load:function(list){ hidden=Array.isArray(list)?list.slice():[]; apply(); }, reset:function(){ hidden=[]; apply(); } };
+  window.OptionalHide={ load:function(list){ hidden=Array.isArray(list)?list.slice():[]; apply(); }, reset:function(){ hidden=[]; apply(); },
+    isHidden:function(key){ return hidden.indexOf(key)>-1; },
+    set:function(key, hide){ hidden=hidden.filter(function(k){ return k!==key; }); if(hide) hidden.push(key); apply(); save(hidden); } };
 })();
 
 /* ===== Page lock for Astride & Bestie: PIN, plus Face ID / fingerprint where the phone offers it ===== */
@@ -562,8 +597,9 @@
   }
   $('lock-unlock').addEventListener('click', tryPin);
   $('lock-pin-in').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); tryPin(); } });
+  // Forgot the PIN: type the account password, pick a new PIN, and the page opens. (The pop-up lives in settings.js.)
   $('lock-forgot').addEventListener('click', function(){
-    if (window.OptionalDash && OptionalDash.confirmIt) OptionalDash.confirmIt('Reset your PIN?', 'You\u2019ll be logged out. Log back in with your password, then pick a new PIN.', 'Log out', function(){ mem = null; put(null); saveToAccount(); var o = document.querySelector('.do-logout'); if (o) o.click(); });
+    if (window.OptionalSettings && OptionalSettings.forgotPin) OptionalSettings.forgotPin(this);
   });
   // Called after log in with the PIN saved in the account, so nobody is asked to create a new PIN.
   function load(saved){
@@ -576,6 +612,35 @@
     }
     showAfter(); draw();
   }
-  window.OptionalLock = { check: check, lock: lock, load: load, reset: function(){ mem = null; put(null); try { localStorage.removeItem(K); } catch (e){} lock(); } };
+  async function makeCred(){
+    var c = await navigator.credentials.create({ publicKey: {
+      challenge: rand(32), rp: { name: 'Optional' },
+      user: { id: rand(16), name: 'optional-user', displayName: 'Optional' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' }, timeout: 60000 } });
+    return b64(c.rawId);
+  }
+  window.OptionalLock = { check: check, lock: lock, load: load,
+    hasPin: function(){ return !!(mem && mem.pin); },
+    bioAvailable: function(){ return bioOK; },
+    bioOn: function(){ return !!(mem && mem.cred); },
+    setBio: async function(on){
+      if (!mem) throw new Error('no-pin');
+      if (!on){ mem.cred = null; put(mem); return; }
+      mem.cred = await makeCred(); put(mem);
+    },
+    setNewPin: async function(newPin){
+      var salt = b64(rand(16));
+      if (!mem) mem = { salt: salt, pin: '', cred: null, after: 'closed' };
+      mem.salt = salt; mem.pin = await hash(newPin, salt); put(mem); saveToAccount();
+    },
+    unlockNow: function(){ unlock(); },
+    changePin: async function(oldPin, newPin){
+      if (!mem) throw new Error('no-pin');
+      if (await hash(oldPin, mem.salt) !== mem.pin) throw new Error('wrong-pin');
+      var salt = b64(rand(16)); mem.salt = salt; mem.pin = await hash(newPin, salt); put(mem); saveToAccount();
+    },
+    after: function(){ return mode(); },
+    setAfter: function(v){ setAfter(v); }, reset: function(){ mem = null; put(null); try { localStorage.removeItem(K); } catch (e){} lock(); } };
   check();
 })();

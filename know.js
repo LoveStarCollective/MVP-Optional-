@@ -258,7 +258,11 @@
   function openAbout(){ openSheet($('ka-scrim'), $('ka-title')); }
   $('ka-ok').addEventListener('click', closeSheet);
   $('k-about').addEventListener('click', openAbout);
-  window.OptionalKnow = { show:function(){
+  window.OptionalKnow = {
+    hiddenItems: function(){ return hidden.map(function(k){ return { key: k, label: label(k) }; }); },
+    unhide: function(keys){ hidden = hidden.filter(function(k){ return keys.indexOf(k) === -1; }); save(); if (started) draw(); },
+    hideAgain: function(keys){ keys.forEach(function(k){ if (hidden.indexOf(k) === -1) hidden.push(k); }); save(); if (started) draw(); },
+    show:function(){
     if (!started){ started = true; draw(); loadComm(); }
     var seen = ''; try { seen = localStorage.getItem('optional-know-about') || ''; } catch (e){}
     if (!seen){ try { localStorage.setItem('optional-know-about', '1'); } catch (e){} setTimeout(openAbout, 350); }

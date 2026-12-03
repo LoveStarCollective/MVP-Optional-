@@ -494,9 +494,13 @@
     },
 
     // Sends the recent chat to Bestie's server piece and returns { text, left } or { error }.
-    askBestie: async function(messages, friend, nick){
+    // shared = { cues: [...], journal: [...] }, only what they turned on in Settings.
+    askBestie: async function(messages, friend, nick, shared){
       try {
-        var res = await getClient().functions.invoke('bestie', { body: { messages: messages, friend: friend, nick: nick } });
+        var body = { messages: messages, friend: friend, nick: nick };
+        if (shared && shared.cues && shared.cues.length) body.cues = shared.cues;
+        if (shared && shared.journal && shared.journal.length) body.journal = shared.journal;
+        var res = await getClient().functions.invoke('bestie', { body: body });
         if (res.error){
           var code = res.error.context && res.error.context.status;
           return { error: code === 503 ? 'not_connected' : code === 429 ? 'limit' : code === 401 ? 'login' : 'other' };
@@ -530,6 +534,84 @@
     reportPin: async function(id){
       var result = await getClient().from('pin_reports').insert({ pin_id: id, user_id: userId });
       if (result.error && result.error.code !== '23505'){ throw fail(result.error); }   // 23505 = already reported
+    },
+
+    // ---------- Settings ----------
+    // Change the password. The current one unlocks the data key, then the key is
+    // locked again with the new password. Nothing private ever leaves the phone.
+    changePassword: async function(currentPassword, newPassword){
+      var rawKey = null;
+      try {
+        if (!dataKey){ throw new Error('locked'); }
+        var found = await getClient().from('profiles').select('password_salt, kdf_iterations, key_by_password').eq('user_id', userId).maybeSingle();
+        if (found.error || !found.data){ throw found.error || new Error('server'); }
+        var oldKey = await deriveKey(currentPassword, fromBase64(found.data.password_salt), found.data.kdf_iterations);
+        try { rawKey = await decryptBytes(oldKey, found.data.key_by_password); }
+        catch (wrong){ throw new Error('wrong-password'); }
+        // Same stretching setting as before, so the recovery-key copy keeps working too.
+        var salt = randomBytes(16);
+        var newKey = await deriveKey(newPassword, salt, found.data.kdf_iterations);
+        var wrapped = await encryptBytes(newKey, rawKey);
+        var changed = await getClient().auth.updateUser({ password: newPassword });
+        if (changed.error){ throw changed.error; }
+        var saved = await getClient().from('profiles').update({
+          password_salt: toBase64(salt), key_by_password: wrapped, updated_at: new Date().toISOString()
+        }).eq('user_id', userId);
+        if (saved.error){
+          // Couldn't save the re-locked key: put the old password back so nothing gets stuck.
+          try { await getClient().auth.updateUser({ password: currentPassword }); } catch (e){}
+          throw saved.error;
+        }
+      } catch (error){
+        if (error && error.message === 'wrong-password'){ throw error; }
+        throw fail(error);
+      } finally {
+        if (rawKey){ rawKey.fill(0); }
+      }
+    },
+    // Forgot the current password? The recovery key (saved at sign-up) unlocks the data key instead.
+    changePasswordWithKey: async function(recoveryKey, newPassword){
+      var rawKey = null;
+      try {
+        if (!dataKey){ throw new Error('locked'); }
+        var found = await getClient().from('profiles').select('recovery_salt, kdf_iterations, key_by_recovery').eq('user_id', userId).maybeSingle();
+        if (found.error || !found.data){ throw found.error || new Error('server'); }
+        var recKey = await deriveKey(cleanRecoveryKey(recoveryKey), fromBase64(found.data.recovery_salt), found.data.kdf_iterations);
+        try { rawKey = await decryptBytes(recKey, found.data.key_by_recovery); }
+        catch (wrong){ throw new Error('wrong-key'); }
+        var salt = randomBytes(16);
+        var newKey = await deriveKey(newPassword, salt, found.data.kdf_iterations);
+        var wrapped = await encryptBytes(newKey, rawKey);
+        var changed = await getClient().auth.updateUser({ password: newPassword });
+        if (changed.error){ throw changed.error; }
+        var saved = await getClient().from('profiles').update({
+          password_salt: toBase64(salt), key_by_password: wrapped, updated_at: new Date().toISOString()
+        }).eq('user_id', userId);
+        if (saved.error){ throw saved.error; }
+      } catch (error){
+        if (error && error.message === 'wrong-key'){ throw error; }
+        throw fail(error);
+      } finally {
+        if (rawKey){ rawKey.fill(0); }
+      }
+    },
+    // Is this the right password? (used before deleting the account)
+    checkPassword: async function(password){
+      var found = await getClient().from('profiles').select('password_salt, kdf_iterations, key_by_password').eq('user_id', userId).maybeSingle();
+      if (found.error || !found.data){ throw fail(found.error || new Error('server')); }
+      var key = await deriveKey(password, fromBase64(found.data.password_salt), found.data.kdf_iterations);
+      try { var raw = await decryptBytes(key, found.data.key_by_password); raw.fill(0); return true; }
+      catch (wrong){ return false; }
+    },
+    // Erase everything and remove the login (the "delete-account" server function does the removing).
+    deleteAccount: async function(){
+      var res = await getClient().functions.invoke('delete-account', { body: {} });
+      if (res.error){
+        var code = res.error.context && res.error.context.status;
+        var e = new Error(code === 404 ? 'not-set-up' : 'server'); e.status = code; throw e;
+      }
+      try { await getClient().auth.signOut(); } catch (e){}
+      dataKey = null; userId = null;
     },
 
     isLoggedIn: function(){

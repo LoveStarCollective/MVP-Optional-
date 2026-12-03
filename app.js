@@ -4,14 +4,14 @@
 // Accounts and encryption live in account.js (window.OptionalAccount).
 // =========================================================
 (function(){
-  var screens = ['welcome','meet','you','signup','code','key','more','options','dash','help','world','mind','know','login','forgot','reset','fresh'];
-  var needsLogin = ['key','more','options','dash','help','world','mind','know'];   // screens only a logged-in person can see
-  var inApp = ['options','dash','help','world','mind','know'];   // screens that show the companion bar
+  var screens = ['welcome','meet','you','signup','code','key','more','options','dash','help','world','mind','know','settings','login','forgot','reset','fresh'];
+  var needsLogin = ['key','more','options','dash','help','world','mind','know','settings'];   // screens only a logged-in person can see
+  var inApp = ['options','dash','help','world','mind','know','settings'];   // screens that show the companion bar
 
   var friendName = 'Bestie';   // what the user named their Optional Friend
   var nickname = '';           // what the app calls the user
   var picked = '';             // what they chose on the "more of" page
-  var avatar = 'curly';        // the picture they chose on their page
+  var avatar = 'alien';        // the picture they chose on their page
   var codeMode = '';           // 'signup' or 'reset' while the email-code screen is in use
   var Account = window.OptionalAccount;
 
@@ -22,6 +22,7 @@
     if (screens.indexOf(id) === -1){ id = 'welcome'; }
     if (needsLogin.indexOf(id) !== -1 && !Account.isLoggedIn()){ id = 'welcome'; }
     if (id === 'code' && !codeMode){ id = 'login'; }
+    if (window.OptionalSettings && window.OptionalSettings.isOff && window.OptionalSettings.isOff(id)){ id = 'options'; }   // turned off in Settings
     if ((id === 'reset' || id === 'fresh') && Account.resetStage() !== 'ready' && Account.resetStage() !== 'empty'){ id = 'forgot'; }
     if (id === 'reset' && Account.resetStage() === 'empty'){ id = 'fresh'; }
     for (var i = 0; i < screens.length; i++){
@@ -99,7 +100,8 @@
   }
 
   function showRecoveryKey(key, readyLine){
-    extras = { friendLook: 'elephant', hidden: [] };
+    extras = { friendLook: 'elephant', hidden: [], prefs: {} };
+    if (window.OptionalSettings){ window.OptionalSettings.start({}); }
     if (window.OptionalDash){ window.OptionalDash.start(allSettings()); }
     $('key-ready').textContent = readyLine;
     $('key-text').textContent = key;
@@ -126,15 +128,16 @@
     settings = settings || {};
     setFriend(settings.friend || '');
     setNickname(settings.nick || '');
-    avatar = settings.avatar || 'curly';
-    extras = { friendLook: settings.friendLook || 'elephant', hidden: settings.hidden || [], reminders: settings.reminders || { times: [], auto: false }, lock: settings.lock || null };
+    avatar = settings.avatar || 'alien';
+    extras = { friendLook: settings.friendLook || 'elephant', hidden: settings.hidden || [], reminders: settings.reminders || { times: [], auto: false }, lock: settings.lock || null, prefs: settings.prefs || {} };
+    if (window.OptionalSettings){ window.OptionalSettings.start(extras.prefs); }
     // The PIN is saved with the account, so it isn't lost if the browser clears its storage.
     if (window.OptionalLock && window.OptionalLock.load){ window.OptionalLock.load(settings.lock || null); }
     if (window.OptionalInApp){ window.OptionalInApp.setAvatar(avatar); }
     if (window.OptionalDash){ window.OptionalDash.start(settings); }
     openStart();
   }
-  function allSettings(){ return { friend: friendName, nick: nickname, avatar: avatar, friendLook: extras.friendLook, hidden: extras.hidden, reminders: extras.reminders, lock: extras.lock || null }; }
+  function allSettings(){ return { friend: friendName, nick: nickname, avatar: avatar, friendLook: extras.friendLook, hidden: extras.hidden, reminders: extras.reminders, lock: extras.lock || null, prefs: extras.prefs || {} }; }
 
   // Open the "check your email" screen for a sign-up or a password reset.
   function openCode(mode, email){
@@ -464,6 +467,7 @@
   // ---------- log out ----------
   function logOut(){
     if (window.OptionalInApp){ window.OptionalInApp.closeAll(); }
+    if (window.OptionalSettings){ window.OptionalSettings.reset(); }
     if (window.OptionalDash){ window.OptionalDash.reset(); }
     extras = {};
     Account.logOut().then(function(){
@@ -487,8 +491,23 @@
       return Account.saveSettings(allSettings());
     },
     updateSettings: function(patch){
-      for (var k in patch){ if (k === 'friendLook' || k === 'hidden' || k === 'reminders' || k === 'lock') extras[k] = patch[k]; }
+      for (var k in patch){
+        if (k === 'friendLook' || k === 'hidden' || k === 'reminders' || k === 'lock' || k === 'prefs') extras[k] = patch[k];
+        if (k === 'friend') setFriend(patch[k]);
+        if (k === 'nick') setNickname(patch[k]);
+      }
       return Account.saveSettings(allSettings());
+    },
+    settings: function(){ return allSettings(); },
+    logOut: function(){ logOut(); },
+    // After the account is deleted: clear this phone and go back to the start.
+    wipeLocal: function(){
+      try { ['optional-lock','optional-mind-hidden','optional-know-hidden','optional-world-hidden','optional-know-about','optional-more-day'].forEach(function(k){ localStorage.removeItem(k); }); } catch (e){}
+      if (window.OptionalInApp){ window.OptionalInApp.closeAll(); }
+      if (window.OptionalDash){ window.OptionalDash.reset(); }
+      if (window.OptionalSettings){ window.OptionalSettings.reset(); }
+      extras = {}; setFriend(''); setNickname(''); codeMode = '';
+      go('welcome');
     }
   };
 
