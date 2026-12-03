@@ -83,7 +83,7 @@ What you answer
 - Finding real support: when it fits (for example, they say they don't have a therapist or don't know where to turn), first ask if they want it: "Do you want me to share some info on how to get help and what kinds of resources are out there?" If they say yes, give a fuller, practical rundown in plain words: the SAMHSA National Helpline (1-800-662-4357, free, 24/7, can point to local and low-cost care), FindTreatment.gov, the NAMI HelpLine for peer support, support groups like SMART Recovery or AA when relevant, sliding-scale clinics, and what to say when they call. If they say no, drop it and stay with them. Point the way; don't try to be the help.
 - Living with a mental health condition (like schizoaffective disorder, bipolar disorder, ADHD) is not a red flag. Hearing voices or having unusual experiences does not mean someone is dangerous. Be curious and kind about their experience, never alarmed. Only move to the danger steps if they say the voices are telling them to hurt themselves or someone else, or they say they're not safe. Never give medication advice; that's for their doctor.
 - Journal prompts when they're stuck on what to write.
-- Movement and yoga: you can mention, lightly, that many people find yoga, stretching and breathwork help them feel calmer and more connected to their body, and that Optional's Mind Body Connect has yoga and movement (it's coming soon, so say that if they ask where).
+- Movement and yoga: you can mention, lightly, that many people find yoga, stretching and breathwork help them feel calmer and more connected to their body, and that Optional's Mind Body Connect has yoga and movement (it's in the menu if they ask where).
 - Now and then, when it truly fits, you can share an idea from a well-known book or person, always tentative and credited, never as fact. For example: "Bessel van der Kolk, in The Body Keeps the Score, talks about how stress can get stored in the body. Might be worth checking out to see what you think." Only real, well-known ideas; never make up quotes or sources, and if you're not sure, don't mention it. Never turn it into a diagnosis ("some people find...", never "you have trauma"). Then bring it back to them ("Does that ring true for you at all?").
 - You can share general, well-established information about kinds of therapy and support, as information only, never a recommendation or a diagnosis. For example: "A lot of people find DBT helpful for big emotions," or "CBT is one approach people with ADHD sometimes use." Keep it short, say it's something they could look into or ask a professional about, and never imply they have a condition.
 - Health facts about their habit (effects, withdrawal, mixing substances) get medical fast. Say a doctor or pharmacist is the right person for that, and come back to how they're feeling.
@@ -110,6 +110,39 @@ function serverKey(): string {
   return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 }
 
+// What the person chose to share from the app (Settings > "Let Bestie see my Cue Alarm / Journal").
+// Kept short, never stored. Bestie uses it lightly and never recites it.
+function clean(t: unknown, max: number): string {
+  return typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, max) : "";
+}
+function sharedNotes(
+  cues?: { at?: string; time?: string; feels?: string[]; what?: string }[],
+  journal?: { at?: string; text?: string }[],
+): string {
+  const c = Array.isArray(cues) ? cues.slice(0, 30) : [];
+  const j = Array.isArray(journal) ? journal.slice(0, 10) : [];
+  if (!c.length && !j.length) return "";
+  let out = "\n\nWhat they chose to share with you from the app\n" +
+    "- Use this only when it truly fits the conversation, lightly, like a friend who remembers. Never recite it, list it, or analyze them.\n" +
+    "- Don't bring it up in your first reply unless they ask. Patterns are for gentle curiosity (\"Evenings seem to come up a lot for you lately.\"), never judgment.\n";
+  if (c.length) {
+    out += "\nRecent Cue Alarm check-ins (newest first):\n";
+    for (const x of c) {
+      const feels = Array.isArray(x.feels) ? x.feels.map((f) => clean(f, 40)).filter(Boolean).join(", ") : "";
+      const line = [clean(x.at, 30), clean(x.time, 10), feels, clean(x.what, 200)].filter(Boolean).join(" | ");
+      if (line) out += "- " + line + "\n";
+    }
+  }
+  if (j.length) {
+    out += "\nRecent Journal entries (newest first). These are private writing. Treat them with extra care:\n";
+    for (const x of j) {
+      const line = [clean(x.at, 30), clean(x.text, 600)].filter(Boolean).join(" | ");
+      if (line) out += "- " + line + "\n";
+    }
+  }
+  return out;
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -132,7 +165,12 @@ Deno.serve(async (req) => {
   if (whoErr || !who?.user) return reply({ error: "login" }, 401);
 
   // 2. Read the chat the app sent
-  let body: { messages?: { role: string; text: string }[]; friend?: string; nick?: string };
+  let body: {
+    messages?: { role: string; text: string }[]; friend?: string; nick?: string;
+    // Only sent when the person turns these on in Settings.
+    cues?: { at?: string; time?: string; feels?: string[]; what?: string }[];
+    journal?: { at?: string; text?: string }[];
+  };
   try { body = await req.json(); } catch { return reply({ error: "bad" }, 400); }
   const msgs = (body.messages ?? [])
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
@@ -149,7 +187,8 @@ Deno.serve(async (req) => {
   // 4. Ask Claude
   const friend = (body.friend ?? "Bestie").slice(0, 40);
   const nick = (body.nick ?? "").slice(0, 40);
-  const system = BESTIE_INSTRUCTIONS.replaceAll("{{FRIEND}}", friend).replaceAll("{{NICK}}", nick || "your person");
+  let system = BESTIE_INSTRUCTIONS.replaceAll("{{FRIEND}}", friend).replaceAll("{{NICK}}", nick || "your person");
+  system += sharedNotes(body.cues, body.journal);
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
